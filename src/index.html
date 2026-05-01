@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>⚽ GoalStore - Tienda Deportiva</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body onload="checkSession()">
+
+    <div class="sidebar">
+        <h2 data-i18n="sidebar.title">⚽ GoalStore</h2>
+        <ul>
+            <ul>
+                <li onclick="showSection('inicio')"><span data-i18n="menu.inicio">🏠 Inicio</span></li>
+                <li onclick="showSection('productos')"><span data-i18n="menu.productos">👕 Prendas</span></li>
+                <li onclick="showSection('pedidos')"><span data-i18n="menu.pedidos">🛒 Pedidos</span></li>
+                <li onclick="showSection('contacto')"><span data-i18n="menu.contacto">📞 Contacto</span></li>
+                <li onclick="showSection('configuracion')"><span data-i18n="menu.configuracion">⚙️ Configuración</span>
+                </li>
+                <li id="menuUsuarios" onclick="showSection('usuarios')" style="display: none;"><span
+                        data-i18n="menu.usuarios">👥 Gestión Usuarios</span></li>
+            </ul>
+        </ul>
+    </div>
+
+    <div class="main">
+
+        <!-- PERFIL -->
+        <div class="topbar">
+            <div class="menu-toggle" onclick="toggleSidebar()"
+                style="display: none; font-size: 24px; cursor: pointer; color: var(--neon); margin-right: auto; align-self: center;">
+                ☰
+            </div>
+            <div class="profile-menu" onclick="handleProfileClick()">
+                <img id="userImg" src="gato finolis.jpeg" alt="Foto de perfil" class="profile-img">
+                <div class="user-text">
+                    <span id="userName" class="user-name"></span>
+                    <span id="userRole" class="user-role"></span>
+                </div>
+            </div>
+
+            <!-- MENÚ DESPLEGABLE -->
+            <div id="dropdown" class="dropdown hidden">
+                <h3 data-i18n="profile.title">Perfil</h3>
+
+                <p><b data-i18n="profile.userLabel">Usuario:</b> <span id="infoUser"></span></p>
+
+                <div id="profileFormFields">
+                    <p><b data-i18n="profile.nameLabel">Nombre:</b></p>
+                    <input type="text" id="newName" placeholder="Nuevo nombre"
+                        data-i18n-placeholder="profile.namePlaceholder">
+
+                    <p><b data-i18n="profile.passLabel">Contraseña:</b></p>
+                    <input type="password" id="newPassword" placeholder="Nueva contraseña"
+                        data-i18n-placeholder="profile.passPlaceholder">
+
+                    <p><b data-i18n="profile.roleLabel">Rol:</b></p>
+                    <select id="roleSelect">
+                        <option data-i18n="role.admin">Administrador</option>
+                        <option data-i18n="role.productAdmin">Administrador de Productos</option>
+                        <option data-i18n="role.inventory">Gestor de Inventario</option>
+                        <option data-i18n="role.employee">Empleado</option>
+                    </select>
+
+                    <div class="photo-container">
+                        <img id="previewImg" src="gato finolis.jpeg">
+                        <label for="fileInput" class="edit-icon">✏️</label>
+                        <input type="file" id="fileInput" accept="image/*">
+                    </div>
+
+                    <button id="btnSaveProfile" onclick="saveProfile()" data-i18n="profile.saveBtn">Guardar
+                        cambios</button>
+                    <hr>
+                    <button onclick="logout()" class="logout-btn" data-i18n="profile.logout">Cerrar sesión</button>
+                </div>
+
+                <button id="btnLoginProfile" onclick="loginRedirect()"
+                    style="display: none; background: var(--neon); color: black;">Iniciar sesión</button>
+            </div>
+        </div>
+
+        <!-- INICIO -->
+        <section id="inicio">
+            <div class="dashboard-grid">
+                <!-- VENTANA 1: BIENVENIDA Y RESUMEN -->
+                <div class="dashboard-welcome">
+                    <h1 data-i18n="dashboard.welcome">⚽ ¡Bienvenido a GoalStore!</h1>
+                    <p class="welcome-subtitle" data-i18n="dashboard.subtitle">Gestiona tu tienda de prendas deportivas.
+                        Selecciona una opción del menú para comenzar.</p>
+
+                    <div class="summary-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">👕</div>
+                            <div class="stat-content">
+                                <div class="stat-label" data-i18n="stat.products">Prendas Disponibles</div>
+                                <div class="stat-value" id="totalProducts">0</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-content">
+                                <div class="stat-label" data-i18n="stat.pending">Pedidos Pendientes</div>
+                                <div class="stat-value" id="pendingOrders">0</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">🏆</div>
+                            <div class="stat-content">
+                                <div class="stat-label" data-i18n="stat.sold">Pedidos Completados</div>
+                                <div class="stat-value" id="soldOrders">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VENTANA 2: ACCESOS RÁPIDOS -->
+                <div class="dashboard-shortcuts">
+                    <h2 data-i18n="dashboard.shortcutsTitle">⚡ Accesos Rápidos</h2>
+                    <div class="shortcuts-container">
+                        <button class="shortcut-btn" onclick="showSection('productos')">
+                            <div class="shortcut-icon">➕</div>
+                            <div class="shortcut-text">
+                                <div class="shortcut-title" data-i18n="shortcut.add">Agregar Prenda</div>
+                                <div class="shortcut-desc" data-i18n="shortcut.addDesc">Añade nuevas prendas al catálogo
+                                </div>
+                            </div>
+                        </button>
+
+                        <button class="shortcut-btn" onclick="showSection('pedidos')">
+                            <div class="shortcut-icon">📝</div>
+                            <div class="shortcut-text">
+                                <div class="shortcut-title" data-i18n="shortcut.registerOrder">Registrar Pedido</div>
+                                <div class="shortcut-desc" data-i18n="shortcut.registerOrderDesc">Crea un nuevo pedido
+                                    de cliente</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="productos" class="hidden">
+            <h1 data-i18n="products.title">⚽ Catálogo de Prendas Deportivas</h1>
+
+            <!-- FORMULARIO -->
+            <div class="add-product-form-container">
+                <h2 data-i18n="form.addTitle">➕ Agregar Nueva Prenda Deportiva</h2>
+
+                <form id="addProductForm" onsubmit="addNewProduct(event)">
+
+                    <input type="text" id="productName"
+                        placeholder="Nombre de la prenda (Ej: Jersey Real Madrid Blanco)" required
+                        data-i18n-placeholder="form.namePlaceholder">
+
+                    <input type="text" id="productDescription" placeholder="Descripción de la prenda" required
+                        data-i18n-placeholder="form.descPlaceholder">
+
+                    <input type="number" id="productPrice" placeholder="Precio" required
+                        data-i18n-placeholder="form.pricePlaceholder">
+
+                    <input type="number" id="productDiscount" placeholder="Descuento %" value="0"
+                        data-i18n-placeholder="form.discountPlaceholder">
+
+                    <input type="file" id="productImage" accept="image/*">
+
+                    <button type="submit" data-i18n="form.addBtn">Agregar Prenda</button>
+                </form>
+            </div>
+
+            <hr>
+
+            <h2 style="color: var(--neon)" data-i18n="products.forSale">👕 Prendas en Venta</h2>
+
+            <!-- BUSCADOR -->
+            <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre..." oninput="searchProducts()"
+                data-i18n-placeholder="search.placeholder">
+
+            <!-- GRID -->
+            <div id="productosCatalogo" class="productos"></div>
+        </section>
+
+        <!-- MODAL DE EDICIÓN DE PRODUCTOS -->
+        <div id="editProductModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 data-i18n="form.editTitle">✏️ Editar Prenda Deportiva</h2>
+                    <button class="close-modal" onclick="closeEditModal()">&times;</button>
+                </div>
+                <form id="editProductForm" onsubmit="saveEditProduct(event)">
+                    <div class="form-group">
+                        <label for="editProductName" data-i18n="form.editNameLabel">Nombre de la Prenda:</label>
+                        <input type="text" id="editProductName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editProductDescription" data-i18n="form.editDescLabel">Descripción:</label>
+                        <textarea id="editProductDescription" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editProductPrice" data-i18n="form.editPriceLabel">Precio:</label>
+                        <input type="number" id="editProductPrice" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editProductImage" data-i18n="form.editImageLabel">Imagen (haz clic para
+                            cambiar):</label>
+                        <div class="image-preview-container">
+                            <img id="editImagePreview" src="" alt="Vista previa">
+                            <input type="file" id="editProductImage" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="submit" class="save-btn" data-i18n="form.editSaveBtn">💾 Guardar Cambios</button>
+                        <button type="button" class="cancel-btn" onclick="closeEditModal()"
+                            data-i18n="form.editCancelBtn">❌ Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- PERFIL CONFIG -->
+        <section id="perfil" class="hidden">
+            <h1 data-i18n="profile.title">Perfil</h1>
+
+            <input type="text" id="newName" placeholder="Cambiar nombre"
+                data-i18n-placeholder="profile.changeNamePlaceholder">
+            <input type="file" id="newPhoto">
+
+            <button onclick="updateProfile()" data-i18n="profile.saveBtn">Guardar cambios</button>
+        </section>
+        <!-- PEDIDOS -->
+        <section id="pedidos" class="hidden">
+            <h1 data-i18n="order.mainTitle">⚽ Gestión de Compras</h1>
+
+            <!-- FORMULARIO DE PEDIDO -->
+            <div class="order-form-container">
+                <h2 data-i18n="order.form.title">📝 Registrar Nueva Compra</h2>
+                <form id="orderForm" onsubmit="saveOrder(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clientName" data-i18n="order.form.clientLabel">Nombre del Cliente:</label>
+                            <input type="text" id="clientName" placeholder="Ingrese el nombre del cliente" required
+                                data-i18n-placeholder="order.form.clientPlaceholder">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientPhone" data-i18n="order.form.phoneLabel">Teléfono del Cliente:</label>
+                            <input type="tel" id="clientPhone" placeholder="Ingrese el teléfono" required
+                                data-i18n-placeholder="order.form.phonePlaceholder">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productSelect" data-i18n="order.form.productLabel">Producto:</label>
+                            <select id="productSelect" required>
+                                <option value="">-- Seleccione un producto --</option>
+                                <!-- Las opciones se cargarán dinámicamente desde JavaScript -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quantity" data-i18n="order.form.quantityLabel">Cantidad:</label>
+                            <input type="number" id="quantity" placeholder="Cantidad" min="1" value="1" required
+                                data-i18n-placeholder="order.form.quantityPlaceholder">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="notes" data-i18n="order.form.notesLabel">Notas Adicionales:</label>
+                            <textarea id="notes" placeholder="Talla, color, instrucciones especiales..."
+                                data-i18n-placeholder="order.form.notesPlaceholder"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="save-order-btn" data-i18n="order.form.saveBtn">Guardar Pedido</button>
+                </form>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- BUSCADOR DE PEDIDOS -->
+            <input type="text" id="searchOrders" placeholder="🔍 Buscar por cliente, producto o ID..."
+                oninput="searchOrders()">
+
+            <hr class="section-divider">
+
+            <!-- LISTA DE PEDIDOS PENDIENTES -->
+            <div class="orders-list-container">
+                <h2 data-i18n="order.pendingTitle">🎯 Compras Pendientes</h2>
+                <div id="ordersList" class="orders-list">
+                    <!-- Los pedidos pendientes se cargarán aquí dinámicamente -->
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- LISTA DE PEDIDOS VENDIDOS -->
+            <div class="sold-orders-container">
+                <h2 data-i18n="order.completedTitle">🏆 Compras Completadas</h2>
+                <div id="soldOrdersList" class="orders-list">
+                    <!-- Los pedidos vendidos se cargarán aquí dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+        <section id="contacto" class="hidden">
+            <h1 data-i18n="contact.title">Contacto</h1>
+
+            <div class="contact-container">
+
+                <div class="contact-info">
+                    <h3 data-i18n="contact.locationLabel">📍 Ubicación</h3>
+                    <p data-i18n="contact.address">Cl. 11 #9-27, Centro, Maicao, La Guajira, Colombia</p>
+
+                    <h3 data-i18n="contact.emailLabel">📧 Correo</h3>
+                    <p data-i18n="contact.email">soporte@goalstore.com</p>
+
+                    <h3 data-i18n="contact.phoneLabel">📞 Teléfono</h3>
+                    <p data-i18n="contact.phone">+57 300 123 4567</p>
+
+                    <h3 data-i18n="contact.hoursLabel">🕒 Atención al cliente</h3>
+                    <p data-i18n="contact.days">Lunes a Viernes</p>
+                    <p data-i18n="contact.hours">9:00 AM - 6:00 PM</p>
+                </div>
+
+                <div class="contact-map">
+                    <iframe src="https://www.google.com/maps?q=Maicao%20Colombia&output=embed" width="100%" height="250"
+                        style="border:0; border-radius:10px;" allowfullscreen="" loading="lazy">
+                    </iframe>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CONFIGURACIÓN -->
+        <section id="configuracion" class="hidden">
+            <h1 data-i18n="config.title">Configuración</h1>
+
+            <div class="theme-container">
+                <h3 data-i18n="config.themeTitle">Tema de la aplicación</h3>
+
+                <div class="theme-button" onclick="toggleTheme()">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">Modo oscuro</span>
+                </div>
+            </div>
+
+            <div class="language-container" style="margin-top:20px;">
+                <h3 data-i18n="config.languages">IDIOMAS</h3>
+                <p data-i18n="config.defaultNote">Idioma predeterminado: Español (Colombia)</p>
+                <select id="languageSelect">
+                    <option value="es-CO">Español (Colombia)</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                </select>
+            </div>
+
+        </section>
+
+        <!-- USUARIOS Y ROLES -->
+        <section id="usuarios" class="hidden">
+            <h1 data-i18n="users.title">Gestión de Usuarios y Roles</h1>
+
+            <div class="dashboard-grid">
+                <div class="add-product-form-container">
+                    <h2>➕ Crear Nuevo Rol</h2>
+                    <form id="addRoleForm" onsubmit="addNewRole(event)">
+                        <input type="text" id="newRoleName" placeholder="Nombre del Rol (Ej: Vendedor)" required>
+                        <div style="margin: 10px 0; text-align: left;">
+                            <label style="display:block; color:var(--text);"><input type="checkbox" id="permAdd"> Añadir
+                                prendas</label>
+                            <label style="display:block; color:var(--text);"><input type="checkbox" id="permEdit">
+                                Editar prendas</label>
+                            <label style="display:block; color:var(--text);"><input type="checkbox" id="permDelete">
+                                Eliminar prendas</label>
+                            <label style="display:block; color:var(--text);"><input type="checkbox" id="permHistory">
+                                Ver historial completo</label>
+                        </div>
+                        <button type="submit" class="save-product-btn">Guardar Rol</button>
+                    </form>
+                </div>
+
+                <div class="add-product-form-container">
+                    <h2>➕ Crear Nuevo Usuario</h2>
+                    <form id="addUserForm" onsubmit="addNewUser(event)">
+                        <input type="text" id="newUsername" placeholder="Nombre de usuario (Login)" required>
+                        <input type="password" id="newUserPass" placeholder="Contraseña" required>
+                        <input type="text" id="newUserFullName" placeholder="Nombre completo" required>
+                        <select id="newUserRole" required>
+                            <!-- Roles cargados dinámicamente -->
+                        </select>
+                        <button type="submit" class="save-product-btn">Crear Usuario</button>
+                    </form>
+                </div>
+            </div>
+
+            <hr>
+
+            <h2 style="color: var(--neon)">👥 Usuarios Registrados</h2>
+            <div id="usersList" class="productos">
+                <!-- Usuarios cargados por JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
